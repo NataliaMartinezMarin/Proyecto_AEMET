@@ -6,26 +6,28 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from sqlalchemy import create_engine, text
 from api.forecast import router as forecast_router
+from api.ask import router as ask_router
 
-# cargar .env que stá en la misma carpeta
+# CARGAR .ENV 
 RUTA_ACTUAL = os.path.dirname(__file__)
 RUTA_ENV = os.path.join(RUTA_ACTUAL, ".env")
 load_dotenv(dotenv_path=RUTA_ENV)
 
-# variables de conexión
+# VARIALBLES DE CONEXIÓN
 SERVIDOR = os.getenv("SERVIDOR")
 PUERTO = os.getenv("PUERTO", "5432")
 BASEDATOS = os.getenv("BASEDATOS")
 USUARIO = os.getenv("USUARIO")
 CONTRASENA = os.getenv("CONTRASENA")
 
-# motor de base de datos reutiliable
+# MOTOR DE BASE DE DATOS REUTILIZABLE
 CADENA = f"postgresql+psycopg2://{USUARIO}:{CONTRASENA}@{SERVIDOR}:{PUERTO}/{BASEDATOS}"
 motor = create_engine(CADENA, pool_pre_ping=True)
 
-#  app 
+#  APP
 app = FastAPI(title="API AEMET", version="0.1")
 app.include_router(forecast_router)
+app.include_router(ask_router)
 
 @app.get("/health")
 def health():
@@ -41,8 +43,7 @@ def observaciones(
     estacion: str,
     desde: Optional[date] = None,
     hasta: Optional[date] = None,
-    limite: int = 100,
-):
+    limite: int = 100):
     consulta = text("""
         SELECT
             fecha_obs::date AS fecha,

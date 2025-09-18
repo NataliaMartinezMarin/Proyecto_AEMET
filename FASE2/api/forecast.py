@@ -1,10 +1,11 @@
-import os
+import os, re
+from pathlib import Path
+
 import pandas as pd
-from fastapi import APIRouter
+import joblib
+from fastapi import APIRouter, Query
 from sqlalchemy import create_engine, text
 from dotenv import load_dotenv
-import joblib
-from pathlib import Path
 
 # CARGAR VARIABLES DE ENTORNO
 ruta_actual = os.path.dirname(__file__)
@@ -42,23 +43,26 @@ def forecast(estacion: str, dias: int = 7):
     if modelo is None:
         return {"error": f"No existe modelo entrenado para la estación {estacion}"}
 
-    # Crear fechas futuras desde hoy
-    fechas_futuras = pd.date_range(start=pd.Timestamp.today().normalize(), periods=dias, freq="D")
+     # HOY EN MADRID (SIN ZONA HORARIA PARA PROPHET)
+    hoy_madrid = (
+        pd.Timestamp.now(tz="Europe/Madrid")
+        .normalize()
+        .tz_convert(None)
+        .to_pydatetime())
+
+    # CREAR FECHAS FUTURAS DESDE HOY
+    fechas_futuras = pd.date_range(start=hoy_madrid, periods=dias, freq="D")
     df_futuras = pd.DataFrame({"ds": fechas_futuras})
 
-    # Predicción con Prophet
+    # PREDICCIÓN CON PROPHET
     pred = modelo.predict(df_futuras)[["ds", "yhat", "yhat_lower", "yhat_upper"]]
 
-    # Formatear salida
-    resultado = [
-        {
+    # FORMATEAR SALIDA
+    resultado = [{
             "fecha": fila["ds"].date().isoformat(),
             "temperatura_predicha": round(fila["yhat"], 1),
             "temperatura_minima": round(fila["yhat_lower"], 1),
             "temperatura_maxima": round(fila["yhat_upper"], 1)}
         for fila in pred.to_dict(orient="records")]
 
-    return {
-        "estacion": estacion,
-        "modelo": "prophet",
-        "predicciones": resultado}
+    return {"estacion": estacion, "modelo": "prophet", "predicciones": resultado}
