@@ -3,7 +3,7 @@
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "515fa25c-1a8a-4fec-a6cd-679af48b350c",
+   "id": "279c0d27-8b87-4489-967a-47545a04aa6a",
    "metadata": {},
    "outputs": [],
    "source": [
@@ -13,18 +13,17 @@
     "import torch\n",
     "from sqlalchemy import create_engine\n",
     "from datasets import Dataset\n",
-    "from transformers import TimeSeriesTransformerConfig, TimeSeriesTransformerForPrediction, Trainer, TrainingArguments\n"
+    "from transformers import TimeSeriesTransformerConfig, TimeSeriesTransformerForPrediction, Trainer, TrainingArguments"
    ]
   },
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "ae848c8d-f61b-4a4c-af99-abb7b8ffb269",
+   "id": "9bdfb202-64c8-4bef-a950-764174468acf",
    "metadata": {},
    "outputs": [],
    "source": [
     "# conexión a PSQL (RDS)\n",
-    "#Rellenamos nuestras credenciales/endpoint de la RDS. Con eso creamos el engine para leer la tabla.\n",
     "\n",
     "xxxxxblablabla...USER = \"tu_usuario_rds\"\n",
     "xxxxxblablabla...PASSWORD = \"tu_contraseña_rds\"\n",
@@ -32,18 +31,18 @@
     "xxxxxblablabla...PORT = \"5432\"\n",
     "xxxxxblablabla...DB = \"proyecto_aemet\"\n",
     "\n",
-    "engine = create_engine(f\"postgresql://{xxxxxblablablaUSER}:{xxxxxblablablaPASSWORD}@{xxxxxblablablaHOST}:{xxxxxblablablaPORT}/{xxxxxblablablaDB}\")\n"
+    "engine = create_engine(f\"postgresql://{xxxxxblablablaUSER}:{xxxxxblablablaPASSWORD}@{xxxxxblablablaHOST}:{xxxxxblablablaPORT}/{xxxxxblablablaDB}\")"
    ]
   },
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "10ce21df-9f72-4b37-a083-e14f178815cf",
+   "id": "50c52d10-268b-4ea2-85c1-87d1266a8adb",
    "metadata": {},
    "outputs": [],
    "source": [
+    "\n",
     "# cargar historico\n",
-    "#indicamos el código de estación y traemos fecha + temp_media ordenadas\n",
     "xxxxxblablablaestacion = \"xxxx codigo estacion\" \n",
     "query = f\"\"\"\n",
     "SELECT fecha, temp_media\n",
@@ -60,12 +59,12 @@
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "322d05d0-caad-417f-aba6-79070bbda0fe",
+   "id": "a7efe0b0-3395-420e-9e8a-74f03c0983b9",
    "metadata": {},
    "outputs": [],
    "source": [
+    "\n",
     "#preparar datos serie-floats\n",
-    "#Pasamos la columna de temperaturas a lista de floats, montamos el Dataset de HF y separamos train/test.\n",
     "series = df[\"temp_media\"].astype(float).tolist()\n",
     "\n",
     "#HF dataset\n",
@@ -83,12 +82,12 @@
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "140fdd8c-3405-4dc8-ab95-4a44b66d75ea",
+   "id": "d13f0939-f870-45a4-8650-6a9ff1f4795d",
    "metadata": {},
    "outputs": [],
    "source": [
+    "\n",
     "# modelo desde cero ???? o predeterminado (preguntar a las chicas)\n",
-    "#definimos el modelo: cuántos días predecir (prediction_length) y cuántos usar de contexto (context_length).\n",
     "\n",
     "config = TimeSeriesTransformerConfig(\n",
     "    prediction_length=7,\n",
@@ -106,15 +105,14 @@
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "db2f253d-31be-4243-a3a5-024a1f0edec1",
+   "id": "b1f6112a-cd8c-42f6-9b83-1fe1d7d16ce6",
    "metadata": {},
    "outputs": [],
    "source": [
     "#entrenar\n",
-    "#ajustamos hiperparámetros de entrenamiento y entrenamos con trainer\n",
     "training_args = TrainingArguments(\n",
     "    output_dir=\"./results\",\n",
-    "    learning_rate=1e-4,  #no muy segura probar\n",
+    "    learning_rate=-4,  #no muy segura probar\n",
     "    per_device_train_batch_size=1,\n",
     "    num_train_epochs=20, # (probar)\n",
     "    logging_dir=\"./logs\",\n",
@@ -135,12 +133,11 @@
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "fbf6c83a-f34c-4c07-bb9f-b5fd8ea58c9d",
+   "id": "6f6b87be-49a2-4f51-92de-42176e86132f",
    "metadata": {},
    "outputs": [],
    "source": [
     "#predicción\n",
-    "#usamos los últimos 30 días como entrada y obtenemos la predicción del modelo.\n",
     "with torch.no_grad():\n",
     "    inputs = torch.tensor(train_series[-30:]).unsqueeze(0) \n",
     "    outputs = model(inputs)\n",
@@ -152,11 +149,12 @@
   {
    "cell_type": "code",
    "execution_count": null,
-   "id": "5adabb31-5b8a-4e67-b728-7135f7db6238",
+   "id": "db9f28ca-c2a0-48fe-b1bb-b8b0dbc02726",
    "metadata": {},
    "outputs": [],
    "source": [
-    "#visualización\n",
+    "\n",
+    "#Visualización\n",
     "\n",
     "import matplotlib.pyplot as plt\n",
     "\n",
@@ -169,14 +167,6 @@
     "plt.legend()\n",
     "plt.show()\n"
    ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "a5d769d9-00c9-433f-80eb-a902daac7469",
-   "metadata": {},
-   "outputs": [],
-   "source": []
   }
  ],
  "metadata": {

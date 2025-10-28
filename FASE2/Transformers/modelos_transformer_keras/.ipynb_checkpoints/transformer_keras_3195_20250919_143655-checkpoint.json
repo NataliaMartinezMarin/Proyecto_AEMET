@@ -1,0 +1,11 @@
+{
+  "estacion": "3195",
+  "dias_contexto": 64,
+  "dias_futuro": 7,
+  "media": 16.612079965971926,
+  "desviacion": 7.712605680650564,
+  "metricas_validacion": {
+    "rmse_c": 3.4017687202436617,
+    "mae_c": 2.7653171450273133
+  }
+}
